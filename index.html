@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINAL BOSS — Backend + AI Job Switch (Feb–Jul 2027)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">⚔️</span>
+    <div>
+      <h1>FINAL BOSS</h1>
+      <p class="sub">Backend Engineer + Applied AI — Feb–Jul 2027</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="overall" id="overall"></div>
+    <button id="themeBtn" class="icon-btn" title="Toggle theme">🌙</button>
+    <button id="resetBtn" class="icon-btn" title="Reset saved progress">↺</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="plan">Daily Plan</button>
+  <button class="tab" data-tab="milestones">Weekly Milestones</button>
+  <button class="tab" data-tab="rules">Start Here</button>
+  <button class="tab" data-tab="resources">Resources</button>
+  <button class="tab" data-tab="interview">Interview Tracker</button>
+</nav>
+
+<main>
+  <!-- DAILY PLAN -->
+  <section id="plan" class="panel active">
+    <div class="controls">
+      <input id="search" type="search" aria-label="Search the daily plan" placeholder="Search problems, topics, blocks…">
+      <select id="monthFilter"></select>
+      <select id="phaseFilter"></select>
+      <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option value="todo">To do</option>
+        <option value="done">Done</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="todayOnly"> Upcoming only</label>
+    </div>
+    <div id="phaseProgress" class="phase-progress"></div>
+    <div id="days" class="days"></div>
+    <p id="emptyDays" class="empty" hidden>No days match your filters.</p>
+  </section>
+
+  <!-- tables -->
+  <section id="milestones" class="panel"><div class="tablewrap" id="milestonesTable"></div></section>
+  <section id="rules" class="panel"><div id="rulesWrap"></div></section>
+  <section id="resources" class="panel"><div class="tablewrap" id="resourcesTable"></div></section>
+  <section id="interview" class="panel"><div class="tablewrap" id="interviewTable"></div></section>
+</main>
+
+<footer class="foot">
+  <span>Progress saved in this browser only (localStorage). Generated from your roadmap workbook.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
