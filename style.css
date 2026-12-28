@@ -108,3 +108,29 @@ td a{color:var(--accent2)}
 .empty{text-align:center;color:var(--muted);padding:2rem}
 .foot{text-align:center;color:var(--muted);font-size:.76rem;padding:1.5rem;border-top:1px solid var(--line);margin-top:1rem}
 @media(max-width:600px){.kv .k{flex-basis:50%}.topbar h1{font-size:1.05rem}}
+
+/* interview tracker (editable) */
+.iv-bar{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.iv-bar .spacer{flex:1}
+.iv-count{font-size:.8rem;color:var(--muted)}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;
+  padding:.5rem .9rem;font-size:.88rem;font-weight:700;cursor:pointer}
+.btn-primary:hover{filter:brightness(1.08)}
+.iv-bar label.icon-btn{display:inline-flex;align-items:center;gap:.3rem;width:auto;padding:0 .6rem;font-size:.82rem;white-space:nowrap}
+#ivExport{width:auto;padding:0 .6rem;font-size:.82rem;white-space:nowrap}
+.iv-table{min-width:1100px}
+.iv-table th{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.iv-table td{padding:.25rem}
+.iv-in{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);
+  border-radius:6px;padding:.4rem .5rem;font-size:.82rem;font-family:inherit}
+.iv-in:focus{outline:none;border-color:var(--accent);background:var(--card2)}
+.iv-area{resize:vertical;min-height:34px;line-height:1.3}
+.iv-table .w-sm{min-width:120px}.iv-table .w-dt{min-width:140px}
+.iv-table .w-md{min-width:150px}.iv-table .w-lg{min-width:200px}.iv-table .w-x{width:40px}
+.iv-del .icon-btn{width:30px;height:30px;font-size:.8rem;color:var(--muted)}
+.iv-del .icon-btn:hover{border-color:#da3633;color:#da3633}
+/* stage color cues */
+select.iv-in.s-offer{border-color:var(--done);color:var(--done)}
+select.iv-in.s-rejected{border-color:#da3633;color:#da3633}
+select.iv-in.s-onsite-loop,select.iv-in.s-phone-screen,select.iv-in.s-oa-screen{border-color:var(--accent);color:var(--accent)}
+select.iv-in.s-applied,select.iv-in.s-referral-sent{border-color:var(--accent2);color:var(--accent2)}

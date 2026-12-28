@@ -2,8 +2,9 @@
 const LS_DONE = "fb_done_v1";      // {dateISO: true}
 const LS_REDO = "fb_redo_v1";      // {dateISO: "notes"}
 const LS_THEME = "fb_theme_v1";
+const LS_IV = "fb_interview_v1";   // [{company,role,...}]
 
-const state = { data:null, done:load(LS_DONE), redo:load(LS_REDO) };
+const state = { data:null, done:load(LS_DONE), redo:load(LS_REDO), iv:null };
 function load(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
 function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -29,7 +30,7 @@ function boot(){
   renderMilestones();
   renderRules();
   renderTable("resourcesTable", state.data.resources, {urlCol:2});
-  renderTable("interviewTable", state.data.interview, {});
+  initInterview();
   wireTabs();
   wireControls();
   updateOverall();
@@ -219,4 +220,100 @@ function renderRules(){
   });
   flushRules(); flushKv();
   document.getElementById("rulesWrap").innerHTML=html;
+}
+
+// ---- editable interview tracker ----
+const IV_COLS = [
+  {k:"company", label:"Company", w:"w-md"},
+  {k:"role", label:"Role", w:"w-md"},
+  {k:"source", label:"Source / referral", w:"w-md"},
+  {k:"applied", label:"Date applied", type:"date", w:"w-dt"},
+  {k:"stage", label:"Stage", type:"select",
+    opts:["Not started","Applied","Referral sent","OA / screen","Phone screen","Onsite / loop","Offer","Rejected","On hold"], w:"w-sm"},
+  {k:"next", label:"Next action", w:"w-md"},
+  {k:"nextDate", label:"Next action date", type:"date", w:"w-dt"},
+  {k:"focus", label:"Round focus", w:"w-md"},
+  {k:"notes", label:"Outcome / notes", type:"area", w:"w-lg"},
+];
+
+function initInterview(){
+  // migrate: load saved rows, or seed from the workbook's non-empty rows (ignore blank template rows)
+  const saved = localStorage.getItem(LS_IV);
+  if(saved){
+    try{ state.iv = JSON.parse(saved); }catch(e){ state.iv=[]; }
+  } else {
+    const h = state.data.interview.header;
+    const idx = Object.fromEntries(IV_COLS.map((c,i)=>[c.k, i])); // positional map
+    const seed = (state.data.interview.rows||[]).map(r=>{
+      const o={}; IV_COLS.forEach((c,i)=>o[c.k]=(r[i]||"")); return o;
+    }).filter(o=> (o.company||o.role||o.source||o.notes||"").trim() );
+    state.iv = seed; // likely empty — fine
+  }
+  renderInterview();
+}
+function saveIv(){ localStorage.setItem(LS_IV, JSON.stringify(state.iv)); }
+
+function renderInterview(){
+  const wrap = document.getElementById("interviewTable");
+  const stagePill = s => `pill-stage s-${(s||"").toLowerCase().replace(/[^a-z]+/g,"-")}`;
+  const rowsHtml = state.iv.map((row,i)=>{
+    const cells = IV_COLS.map(c=>{
+      const v = row[c.k]||"";
+      if(c.type==="select"){
+        const opts = c.opts.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("");
+        return `<td><select class="iv-in ${stagePill(v)}" data-i="${i}" data-k="${c.k}" aria-label="${c.label} row ${i+1}">${opts}</select></td>`;
+      }
+      if(c.type==="area"){
+        return `<td><textarea class="iv-in iv-area" data-i="${i}" data-k="${c.k}" rows="1" aria-label="${c.label} row ${i+1}" placeholder="…">${esc(v)}</textarea></td>`;
+      }
+      const t = c.type==="date" ? "date" : "text";
+      return `<td><input class="iv-in" type="${t}" data-i="${i}" data-k="${c.k}" value="${esc(v)}" aria-label="${c.label} row ${i+1}" placeholder="…"></td>`;
+    }).join("");
+    return `<tr>${cells}<td class="iv-del"><button class="icon-btn" data-del="${i}" title="Delete row">✕</button></td></tr>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <div class="iv-bar">
+      <button id="ivAdd" class="btn-primary">+ Add company</button>
+      <span class="iv-count">${state.iv.length} ${state.iv.length===1?"entry":"entries"}</span>
+      <span class="spacer"></span>
+      <button id="ivExport" class="icon-btn" title="Export to JSON">⬇ Export</button>
+      <label class="icon-btn" title="Import JSON">⬆ Import<input id="ivImport" type="file" accept="application/json" hidden></label>
+    </div>
+    <div class="tablewrap">
+      <table class="iv-table">
+        <thead><tr>${IV_COLS.map(c=>`<th class="${c.w}">${esc(c.label)}</th>`).join("")}<th class="w-x"></th></tr></thead>
+        <tbody>${rowsHtml || `<tr><td colspan="${IV_COLS.length+1}" class="empty">No entries yet. Click <b>+ Add company</b> to start tracking.</td></tr>`}</tbody>
+      </table>
+    </div>`;
+
+  document.getElementById("ivAdd").addEventListener("click",()=>{
+    const o={}; IV_COLS.forEach(c=>o[c.k]= c.k==="stage" ? "Not started" : "");
+    state.iv.push(o); saveIv(); renderInterview();
+    // focus the new row's first input
+    const inp = wrap.querySelector(`tr:last-child .iv-in`); if(inp) inp.focus();
+  });
+  wrap.querySelectorAll(".iv-in").forEach(el=>{
+    const ev = el.tagName==="SELECT" ? "change" : "input";
+    el.addEventListener(ev, e=>{
+      const i=+e.target.dataset.i, k=e.target.dataset.k;
+      state.iv[i][k]=e.target.value; saveIv();
+      if(k==="stage"){ e.target.className = "iv-in " + stagePill(e.target.value); }
+    });
+  });
+  wrap.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",e=>{
+    const i=+e.target.dataset.del;
+    if(confirm(`Delete "${state.iv[i].company||"this entry"}"?`)){ state.iv.splice(i,1); saveIv(); renderInterview(); }
+  }));
+  document.getElementById("ivExport").addEventListener("click",()=>{
+    const blob=new Blob([JSON.stringify(state.iv,null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="final-boss-interviews.json"; a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("ivImport").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d)){ state.iv=d; saveIv(); renderInterview(); } else alert("Expected a JSON array."); }catch(err){ alert("Invalid JSON file."); } };
+    r.readAsText(f);
+  });
 }
