@@ -134,3 +134,16 @@ select.iv-in.s-offer{border-color:var(--done);color:var(--done)}
 select.iv-in.s-rejected{border-color:#da3633;color:#da3633}
 select.iv-in.s-onsite-loop,select.iv-in.s-phone-screen,select.iv-in.s-oa-screen{border-color:var(--accent);color:var(--accent)}
 select.iv-in.s-applied,select.iv-in.s-referral-sent{border-color:var(--accent2);color:var(--accent2)}
+
+/* weekly milestones as cards (no horizontal scroll) */
+.ms-wrap{display:grid;gap:.8rem}
+.ms-card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;box-shadow:var(--shadow)}
+.ms-head{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.7rem;
+  padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.ms-week{font-weight:700;color:var(--accent);font-size:1rem}
+.ms-dates{color:var(--muted);font-size:.85rem}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem .9rem}
+.ms-field{display:flex;flex-direction:column;gap:.15rem}
+.ms-k{font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent2)}
+.ms-v{font-size:.86rem}

@@ -198,7 +198,30 @@ function renderTable(id,tbl,opts){
   document.getElementById(id).innerHTML=`<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
 
-function renderMilestones(){ renderTable("milestonesTable",state.data.milestones,{}); }
+function renderMilestones(){
+  const t = state.data.milestones;
+  if(!t || !t.header){ document.getElementById("milestonesTable").innerHTML=""; return; }
+  const H = t.header;            // Week,Start,End,Phase, then focus fields
+  const idx = n => H.findIndex(h => h.toLowerCase().includes(n));
+  const iWeek=idx("week"), iStart=idx("start"), iEnd=idx("end"), iPhase=idx("phase");
+  const metaCols = [iWeek,iStart,iEnd,iPhase];
+  const fmt = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDate(v) : v;
+  const cards = t.rows.map(r=>{
+    const week=r[iWeek]||"", start=fmt(r[iStart]||""), end=fmt(r[iEnd]||""), phase=r[iPhase]||"";
+    const fields = H.map((h,i)=> metaCols.includes(i) ? "" :
+      (r[i]||"").trim() ? `<div class="ms-field"><span class="ms-k">${esc(h)}</span><span class="ms-v">${esc(r[i])}</span></div>` : ""
+    ).join("");
+    return `<div class="ms-card">
+      <div class="ms-head">
+        <span class="ms-week">Week ${esc(week)}</span>
+        <span class="ms-dates">${esc(start)} – ${esc(end)}</span>
+        ${phase?`<span class="pill phase">${esc(phase)}</span>`:""}
+      </div>
+      <div class="ms-grid">${fields}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("milestonesTable").innerHTML = `<div class="ms-wrap">${cards}</div>`;
+}
 
 // ---- start here (mixed rows) ----
 function renderRules(){
